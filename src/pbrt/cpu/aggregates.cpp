@@ -24,8 +24,8 @@ STAT_MEMORY_COUNTER("Memory/BVH", treeBytes);
 STAT_RATIO("BVH/Primitives per leaf node", totalPrimitives, totalLeafNodes);
 STAT_COUNTER("BVH/Interior nodes", interiorNodes);
 STAT_COUNTER("BVH/Leaf nodes", leafNodes);
-STAT_PIXEL_COUNTER("BVH/Nodes visited", bvhNodesVisited);
-STAT_PIXEL_COUNTER("BVH/Primitives checked", bvhIntersectionsChecked);
+STAT_PIXEL_COUNTER("BVH/Nodes_Visited", bvhNodesVisited);
+STAT_PIXEL_COUNTER("BVH/Primitives_Checked", bvhIntersectionsChecked);
 
 // MortonPrimitive Definition
 struct MortonPrimitive {
@@ -797,8 +797,8 @@ struct BoundEdge {
     EdgeType type;
 };
 
-STAT_PIXEL_COUNTER("Kd-Tree/Nodes visited", kdNodesVisited);
-STAT_PIXEL_COUNTER("Kd-Tree/Primitives checked", kdPrimitivesChecked);
+STAT_PIXEL_COUNTER("KDTree/Nodes_Visited", kdNodesVisited);
+STAT_PIXEL_COUNTER("KDTree/Primitives_Checked", kdPrimitivesChecked);
 
 // KdTreeAggregate Method Definitions
 KdTreeAggregate::KdTreeAggregate(std::vector<Primitive> p, int isectCost,
