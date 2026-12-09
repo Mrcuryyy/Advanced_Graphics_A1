@@ -9,3 +9,4 @@ src/build
 build
 scenes
 runners/images
+src/.vscode/settings.json

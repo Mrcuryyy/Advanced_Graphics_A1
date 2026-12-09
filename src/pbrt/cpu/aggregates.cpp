@@ -24,7 +24,8 @@ STAT_MEMORY_COUNTER("Memory/BVH", treeBytes);
 STAT_RATIO("BVH/Primitives per leaf node", totalPrimitives, totalLeafNodes);
 STAT_COUNTER("BVH/Interior nodes", interiorNodes);
 STAT_COUNTER("BVH/Leaf nodes", leafNodes);
-STAT_PIXEL_COUNTER("BVH/Nodes visited", bvhNodesVisited);
+STAT_PIXEL_COUNTER("BVH/Nodes_Visited", bvhNodesVisited);
+STAT_PIXEL_COUNTER("BVH/Primitives_Checked", bvhIntersectionsChecked);
 
 // MortonPrimitive Definition
 struct MortonPrimitive {
@@ -537,6 +538,8 @@ pstd::optional<ShapeIntersection> BVHAggregate::Intersect(const Ray &ray,
     int toVisitOffset = 0, currentNodeIndex = 0;
     int nodesToVisit[64];
     int nodesVisited = 0;
+    int primitivesChecked = 0;
+
     while (true) {
         ++nodesVisited;
         const LinearBVHNode *node = &nodes[currentNodeIndex];
@@ -545,6 +548,7 @@ pstd::optional<ShapeIntersection> BVHAggregate::Intersect(const Ray &ray,
             if (node->nPrimitives > 0) {
                 // Intersect ray with primitives in leaf BVH node
                 for (int i = 0; i < node->nPrimitives; ++i) {
+                    ++primitivesChecked;
                     // Check for intersection with primitive in BVH node
                     pstd::optional<ShapeIntersection> primSi =
                         primitives[node->primitivesOffset + i].Intersect(ray, tMax);
@@ -575,6 +579,7 @@ pstd::optional<ShapeIntersection> BVHAggregate::Intersect(const Ray &ray,
     }
 
     bvhNodesVisited += nodesVisited;
+    bvhIntersectionsChecked += primitivesChecked;
     return si;
 }
 
@@ -792,7 +797,8 @@ struct BoundEdge {
     EdgeType type;
 };
 
-STAT_PIXEL_COUNTER("Kd-Tree/Nodes visited", kdNodesVisited);
+STAT_PIXEL_COUNTER("KDTree/Nodes_Visited", kdNodesVisited);
+STAT_PIXEL_COUNTER("KDTree/Primitives_Checked", kdPrimitivesChecked);
 
 // KdTreeAggregate Method Definitions
 KdTreeAggregate::KdTreeAggregate(std::vector<Primitive> p, int isectCost,
@@ -983,6 +989,7 @@ pstd::optional<ShapeIntersection> KdTreeAggregate::Intersect(const Ray &ray,
     KdNodeToVisit toVisit[maxToVisit];
     int toVisitIndex = 0;
     int nodesVisited = 0;
+    int primitivesChecked = 0;
 
     // Traverse kd-tree nodes in order for ray
     pstd::optional<ShapeIntersection> si;
@@ -1032,6 +1039,7 @@ pstd::optional<ShapeIntersection> KdTreeAggregate::Intersect(const Ray &ray,
             int nPrimitives = node->nPrimitives();
             if (nPrimitives == 1) {
                 const Primitive &p = primitives[node->onePrimitiveIndex];
+                ++primitivesChecked;
                 // Check one primitive inside leaf node
                 pstd::optional<ShapeIntersection> primSi = p.Intersect(ray, rayTMax);
                 if (primSi) {
@@ -1041,6 +1049,7 @@ pstd::optional<ShapeIntersection> KdTreeAggregate::Intersect(const Ray &ray,
 
             } else {
                 for (int i = 0; i < nPrimitives; ++i) {
+                    ++primitivesChecked;
                     int index = primitiveIndices[node->primitiveIndicesOffset + i];
                     const Primitive &p = primitives[index];
                     // Check one primitive inside leaf node
@@ -1063,6 +1072,7 @@ pstd::optional<ShapeIntersection> KdTreeAggregate::Intersect(const Ray &ray,
         }
     }
     kdNodesVisited += nodesVisited;
+    kdPrimitivesChecked += primitivesChecked;
     return si;
 }
 
