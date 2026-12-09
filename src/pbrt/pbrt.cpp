@@ -21,6 +21,8 @@
 #include <pbrt/util/print.h>
 #include <pbrt/util/spectrum.h>
 #include <pbrt/util/stats.h>
+// #include <fstream>
+#include <atlstr.h>
 
 #include <ImfThreading.h>
 
@@ -139,7 +141,17 @@ void CleanupPBRT() {
         StatsWritePixelImages();
 
     if (Options->printStatistics) {
-        PrintStats(stdout);
+        // PrintStats(stdout); Changed to write to file instead of terminal
+        if (Options->imageFile.empty())
+            PrintStats(stdout);
+        else {
+            FILE *file;
+            std::string logName = Options->imageFile;
+            logName.erase(logName.size() - 4);
+            logName.append(".txt");
+            _wfopen_s(&file, CA2W(logName.c_str()), L"w");
+            PrintStats(file);
+        }
         ClearStats();
     }
     if (PrintCheckRare(stdout))
