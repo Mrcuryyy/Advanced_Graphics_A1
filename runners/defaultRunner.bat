@@ -1,2 +1,2 @@
-start "pbrt" "..\..\build\Release\pbrt.exe" --stats --pixelstats %1
+start "pbrt" "..\..\build\Release\pbrt.exe" --stats --pixelstats --outfile "current.exr" %1
 pause

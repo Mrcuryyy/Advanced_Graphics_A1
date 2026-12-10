@@ -26,6 +26,8 @@ STAT_COUNTER("BVH/Interior nodes", interiorNodes);
 STAT_COUNTER("BVH/Leaf nodes", leafNodes);
 STAT_PIXEL_COUNTER("BVH/Nodes_Visited", bvhNodesVisited);
 STAT_PIXEL_COUNTER("BVH/Primitives_Checked", bvhIntersectionsChecked);
+STAT_INT_DISTRIBUTION("BVH/Nodes_Visited_Dist", bvhNodesVisitedDist);
+STAT_INT_DISTRIBUTION("BVH/Primitives_Checked_Dist", bvhIntersectionsCheckedDist);
 
 // MortonPrimitive Definition
 struct MortonPrimitive {
@@ -579,7 +581,9 @@ pstd::optional<ShapeIntersection> BVHAggregate::Intersect(const Ray &ray,
     }
 
     bvhNodesVisited += nodesVisited;
+    bvhNodesVisitedDist << nodesVisited;
     bvhIntersectionsChecked += primitivesChecked;
+    bvhIntersectionsCheckedDist << primitivesChecked;
     return si;
 }
 
@@ -625,6 +629,7 @@ bool BVHAggregate::IntersectP(const Ray &ray, Float tMax) const {
         }
     }
     bvhNodesVisited += nodesVisited;
+    bvhNodesVisitedDist << nodesVisited;
     return false;
 }
 
@@ -799,6 +804,8 @@ struct BoundEdge {
 
 STAT_PIXEL_COUNTER("KDTree/Nodes_Visited", kdNodesVisited);
 STAT_PIXEL_COUNTER("KDTree/Primitives_Checked", kdPrimitivesChecked);
+STAT_INT_DISTRIBUTION("KDTree/Nodes_Visited_Dist", kdNodesVisitedDist);
+STAT_INT_DISTRIBUTION("KDTree/Primitives_Checked_Dist", kdPrimitivesCheckedDist);
 
 // KdTreeAggregate Method Definitions
 KdTreeAggregate::KdTreeAggregate(std::vector<Primitive> p, int isectCost,
@@ -1072,7 +1079,9 @@ pstd::optional<ShapeIntersection> KdTreeAggregate::Intersect(const Ray &ray,
         }
     }
     kdNodesVisited += nodesVisited;
+    kdNodesVisitedDist << nodesVisited;
     kdPrimitivesChecked += primitivesChecked;
+    kdPrimitivesCheckedDist << primitivesChecked;
     return si;
 }
 
@@ -1156,6 +1165,7 @@ bool KdTreeAggregate::IntersectP(const Ray &ray, Float raytMax) const {
         }
     }
     kdNodesVisited += nodesVisited;
+    kdNodesVisitedDist << nodesVisited;
     return false;
 }
 
