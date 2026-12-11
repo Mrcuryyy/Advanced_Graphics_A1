@@ -10,3 +10,6 @@ build
 scenes
 runners/images
 src/.vscode/settings.json
+runners/images_old/
+original_scenes/
+scenes.zip
