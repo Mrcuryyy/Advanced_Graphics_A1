@@ -1,2 +1,5 @@
-explosion\explosion
 killeroos\killeroo-simple
+clouds\clouds
+crown\crown
+barcelona-pavilion\pavilion-night
+watercolor\watercolor-scene
